@@ -21,8 +21,8 @@ The roadmap may change as the language develops.
 * [x] Add `//` and `/* */` comments
 * [x] Add `&&`, `||` and `!` operators
 * [ ] Remove the `and`, `or` and `not` keywords (Geonex uses `&&`, `||`, `!`)
-* [ ] Add the `void` keyword
-* [ ] Add the `global` keyword
+* [x] Add the `void` keyword
+* [x] Add the `global` keyword
 * [ ] Add the `import` keyword
 * [ ] Stop the lexer from reading `examples/hello.gnx` when it is imported
 
@@ -43,9 +43,9 @@ The roadmap may change as the language develops.
 * [x] Parse logical operators
 * [x] Parse `!`
 * [x] Parse assignments (`x = 10;`)
-* [ ] Parse variable declarations without a value (`int x;`)
-* [ ] Parse compound assignments as statements (`y += 5;`); today they only work in a `for` update
-* [ ] Parse `++` / `--` as statements (`y++;`); today they only work in a `for` update
+* [x] Parse variable declarations without a value (`int x;`)
+* [x] Parse compound assignments as statements (`y += 5;`)
+* [x] Parse `++` / `--` as statements (`y++;`)
 * [x] Parse `if`
 * [x] Parse `else`
 * [x] Parse `else if`
@@ -55,17 +55,17 @@ The roadmap may change as the language develops.
 * [x] Parse function declarations
 * [x] Parse function parameters
 * [x] Parse explicit function return types (`int`, `float`, `string`, `bool`)
-* [ ] Parse the `void` return type
+* [x] Parse the `void` return type
 * [x] Parse `return` with a value
-* [ ] Parse `return;` without a value
+* [x] Parse `return;` without a value
 * [x] Parse function calls as statements (`add(5, 10);`)
-* [ ] Parse function calls inside expressions (`int x = add(5, 10);`, `println(add(5, 10));`, `return add(5, 10);`); the call currently consumes the statement's `;`
-* [ ] Require commas between function arguments (`add(5 6);` is currently accepted)
-* [ ] Parse `global` variable declarations (`global int y = 20;`)
+* [x] Parse function calls inside expressions (`int x = add(5, 10);`, `println(add(5, 10));`, `return add(5, 10);`)
+* [x] Require commas between function arguments
+* [x] Parse `global` variable declarations (`global int y = 20;`)
 * [ ] Parse imports (`import math;`, `import earnings.json;`, `import py.math;`)
 * [x] Improve parser error handling
 * [x] Add EOF handling
-* [ ] Report a syntax error instead of crashing when a file ends right after a type (`int` alone raises a Python `IndexError`)
+* [x] Report a syntax error instead of crashing when a file ends right after a type
 
 ## Phase 3 — Abstract Syntax Tree
 

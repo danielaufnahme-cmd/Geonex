@@ -1,1 +1,6 @@
-int total;
+int add(int a, int b) {
+  global int age = 18;
+  return a + b;
+}
+
+println(add(5,2));
