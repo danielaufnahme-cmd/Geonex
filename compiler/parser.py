@@ -1,3 +1,4 @@
+from os import name
 import token
 
 
@@ -56,6 +57,14 @@ expected = [
 
 type_tokens = ["STRING_TYPE", "INT_TYPE", "FLOAT_TYPE", "BOOL_TYPE"]
 
+literal_to_type = {
+    "INTEGER": "INT_TYPE",
+    "FLOAT": "FLOAT_TYPE",
+    "STRING": "STRING_TYPE",
+    "TRUE": "BOOL_TYPE",
+    "FALSE": "BOOL_TYPE",
+}
+
 return_type_tokens = ["STRING_TYPE", "INT_TYPE", "FLOAT_TYPE", "BOOL_TYPE", "VOID_TYPE"]
 
 value_tokens = ["INTEGER", "FLOAT", "STRING", "TRUE", "FALSE"]
@@ -97,7 +106,7 @@ class Parser:
         self.functions = {}
         self.calls = []
         self.current_function_return_type = None
-        
+
     def current_token(self):
         return self.tokens[self.position]
 
@@ -122,19 +131,28 @@ class Parser:
             )
 
     def check_function_calls(self):
-        for name, argument_count, token in self.calls:
+        for name, arguments, token in self.calls:
             if name not in self.functions:
                 raise SyntaxError(
                     f"Function '{name}' is not defined "
                     f"at line {token.line}, column {token.column}"
                 )
-            parameter_count = self.functions[name]
-            if argument_count != parameter_count:
+            parameter_types = self.functions[name]
+            if len(arguments) != len(parameter_types):
                 raise SyntaxError(
-                    f"Function '{name}' expects {parameter_count} "
-                    f"argument(s), but got {argument_count} "
+                    f"Function '{name}' expects {len(parameter_types)} "
+                    f"argument(s), but got {len(arguments)} "
                     f"at line {token.line}, column {token.column}"
                 )
+            for argument, expected_type in zip(arguments, parameter_types):
+                if argument["kind"] == "literal":
+                    actual_type = literal_to_type[argument["type"]]
+                    if actual_type != expected_type:
+                        raise SyntaxError(
+                            f"Function '{name}' expects {expected_type}, "
+                            f"but got {actual_type} "
+                            f"at line {token.line}, column {token.column}"
+                        )
 
     def parse_function_call(self):
         token = self.current_token()
@@ -143,7 +161,7 @@ class Parser:
         self.expect("LPAREN")
         arguments = self.parse_function_arguments()
         self.expect("RPAREN")
-        self.calls.append((name, len(arguments), token))
+        self.calls.append((name, arguments, token))
         return {
             "kind": "function_call",
             "name": name,
@@ -222,6 +240,19 @@ class Parser:
             parameters.append({"type": type_token.type, "name": name_token.value})
         return parameters
 
+    def check_return_paths(self, body):
+        for statement in body:
+            if statement["kind"] == "return":
+                return True
+            elif statement["kind"] == "if":
+                if (
+                    statement["else_body"] is not None
+                    and self.check_return_paths(statement["body"])
+                    and self.check_return_paths(statement["else_body"])
+                ):
+                    return True
+        return False
+
     def parse_function(self):
         return_type_token = self.current_token()
         self.expect(return_type_token.type)
@@ -236,10 +267,18 @@ class Parser:
                 f", error at line {name_token.line}, column {name_token.column}"
             )
         else:
-            self.functions[name_token.value] = len(parameters)
+            parameter_types = []
+            for param in parameters:
+                parameter_types.append(param["type"])
+            self.functions[name_token.value] = parameter_types
         self.current_function_return_type = return_type_token.type
         body = self.parse_block()
         self.current_function_return_type = None
+        if return_type_token.type != "VOID_TYPE" and not self.check_return_paths(body):
+            raise SyntaxError(
+                f"Function '{name_token.value}' must return a value on all paths "
+                f"at line {name_token.line}, column {name_token.column}"
+            )
         return {
             "kind": "function",
             "return_type": return_type_token.type,
@@ -250,7 +289,11 @@ class Parser:
 
     def parse_type_statement(self):
         token = self.peek(2)
-        if token.type == "EQUALS" or token.type == "SEMICOLON" or self.current_token().type == "GLOBAL":
+        if (
+            token.type == "EQUALS"
+            or token.type == "SEMICOLON"
+            or self.current_token().type == "GLOBAL"
+        ):
             return self.parse_variable_declaration()
         elif token.type == "LPAREN":
             return self.parse_function()
@@ -655,4 +698,3 @@ if __name__ == "__main__":
             print_statement(statement)
     except SyntaxError as error:
         print(f"Syntax error: {error}")
-
