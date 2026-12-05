@@ -1,1 +1,79 @@
-print(x);
+// Geonex Language Example
+/*
+   Showcases variables, globals, functions, recursion,
+   conditionals, loops, and math/logic expressions.
+*/
+
+// Top-level variables and globals
+string language = "Geonex";
+int max_count = 5;
+float bonus_rate = 1.5;
+bool active = true;
+global int total_runs = 0;
+
+// Void function with a local variable and print/println
+void greet(string name) {
+    string message = "Welcome to ";
+    print(message);
+    println(name);
+    return;
+}
+
+// Recursive function returning int
+int factorial(int n) {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+// Function with if / else if / else branching
+string describe_score(int score) {
+    if (score < 0) {
+        return "low";
+    } else if (score >= 0 && score < 50) {
+        return "medium";
+    } else {
+        return "high";
+    }
+}
+
+// Function using logic operators and unary !
+bool is_ready(int level, bool enabled) {
+    bool valid = enabled && !(level <= 0 || level > 10);
+    return valid;
+}
+
+// Function combining for and while loops with math and globals
+void run_demo(int limit) {
+    int sum = 0;
+
+    for (int i = 1; i <= limit; i++) {
+        sum += i;
+        total_runs++;
+    }
+
+    int countdown = 3;
+    while (countdown > 0 && active) {
+        countdown--;
+        total_runs++;
+    }
+
+    println(sum);
+}
+
+// Program entry statements
+greet(language);
+run_demo(max_count);
+
+int fact = factorial(4);
+float scaled = (fact * bonus_rate) + -2.0;
+bool ready = is_ready(max_count, active);
+
+if (ready && scaled > 0.0) {
+    println(describe_score(fact));
+    println(total_runs);
+} else {
+    println("Not ready");
+}
